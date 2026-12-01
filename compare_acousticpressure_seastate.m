@@ -30,6 +30,10 @@
 % last modded: 06/30/2025
 % this update removes the usepts limitation when using WW3 data, things can
 % now be done in bands with interpolation done properly
+% 
+% last modded: 10/09/2026
+% added power trajectory plots and updated a few labels
+
 
 %% init
 clc
@@ -1297,12 +1301,27 @@ if useww3
     savefig([c_output,'peakevents_timeseries_SR'],hf2.Number,'pdf');
 
     %% plot trajectory over time in power-power space
+    % group into rolling average time bins
+    tyears = decyear(times);
+    binwidth = 2/12; % as fraction of year
+    binstep = 1/365; % as fraction of year
+    tyearsstart = min(tyears):binstep:(max(tyears)-binwidth);
+    tyearsend = tyearsstart + binwidth;
+    tyearsctr = tyearsstart + 0.5*binwidth;
+    for i = 1:length(tyearsctr)
+        tyearsidx = find(tyears<=tyearsend(i) & tyears>=tyearsstart(i));
+        for j = 1:Nbands
+            rollbandpow(j,i) = mean(bandpow(j,tyearsidx));
+            rollww3pow(j,i) = mean(ww3pow(j,tyearsidx));
+        end
+    end
+    % plot
     hfPP = figure; ha = axes(hfPP);
     for i = 1:Nbands
-        scatter(ha, bandpow(i,:),ww3pow(i,:),14,times,"filled");
+        scatter(ha,rollbandpow(i,:),rollww3pow(i,:),14,tyearsctr,"filled");
         colorbar();
         xlabel('MERMAID'); ylabel('WW3');
-        title(['Power vs Power Trajectory in ',bands(i,:),'s band']);
+        title(['Power vs Power Trajectory in ',num2str(bands(i,:)),'s band']);
         ha.Box = true; bookfonts_TNR(16);
         savefig([c_output,'powertrajectories_band',num2str(i)],hfPP.Number,'pdf');
     end
