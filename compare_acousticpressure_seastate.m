@@ -448,10 +448,11 @@ for j = 1:Nbands
     ha = subplot(Nbands,1,j);
     histogram2(ww3pow(j,:),bandpow(j,:),50,'DisplayStyle','tile',...
                 'EdgeColor','none','ShowEmptyBins','on');
-    ha.Title.String = ['WW3 vs MERMAID Power (',num2str(bands(i,1)),'-',num2str(bands(i,2),'s)'];
+    ha.Title.String = ['WW3 vs MERMAID Power (',num2str(bands(i,1)),'-',num2str(bands(i,2)),'s)'];
     ha.XLabel.String = 'WW3 (dB)';
     ha.YLabel.String = 'MERMAID (dB)';
     cb = colorbar();
+    cb.Label.String = 'N';
     bookfonts_TNR(14);
 end
 savefig([c_output,'ww3_heatmap'],hf1.Number,'pdf')
@@ -747,23 +748,26 @@ if useww3
     close(hf);
     hf = figure;
     ha1 = subplot(2,1,1);
-    imagesc(climctrs,ww3f,ww3clim.mean)
+    pcolor(climctrs,1./ww3f,ww3clim.mean);
+    shading interp;
     ha1.Title.String = "WW3 Mean";
     ha1.YDir = 'normal'; colorbar;
     ha1.YLabel.String = "Period (s)";
-    ha1.YTickLabels = num2str(round(1 ./ha1.YTick,1)');
+    %ha1.YTickLabels = num2str(round(1 ./ha1.YTick,1)');
     cb1 = colorbar(ha1);
     cb1.Label.String = 'Power (dB)';
     bookfonts_TNR(14);
     ha3 = subplot(2,1,2);
-    imagesc(climctrs,ww3f,ww3clim.std)
+    pcolor(climctrs,1./ww3f,ww3clim.std);
+    shading interp;
     ha3.Title.String = "WW3 Std";
     ha3.YDir = 'normal'; colorbar;
     ha3.YLabel.String = "Period (s)";
-    ha3.YTickLabels = num2str(round(3 ./ha1.YTick,1)');
+    %ha3.YTickLabels = num2str(round(3 ./ha1.YTick,1)');
     ha3.XLabel.String = "Day of Year";
     cb3 = colorbar(ha1);
     cb3.Label.String = 'Power (dB)';
+    trimmedYLim = ha1.YLim;
     bookfonts_TNR(14);
     savefig([c_output,'ww3_seasonality_mean'],hf.Number,'pdf')
     close(hf);
@@ -794,26 +798,31 @@ if useww3
     close(hf);
     hf = figure;
     ha1 = subplot(2,1,1);
-    imagesc(climctrs,freq,merclim.mean)
+    pcolor(climctrs,1 ./freq(2:end),merclim.mean(2:end,:));
+    shading interp;
     ha1.Title.String = "MERMAID Mean";
-    ha1.YDir = 'normal'; colorbar;
+    ha1.YDir = 'normal'; 
+    colorbar;
     ha1.YLabel.String = "Period (s)";
-    ha1.YTickLabels = num2str(round(1 ./ha1.YTick,1)');
+    %ha1.YTickLabels = num2str(round(1 ./ha1.YTick,1)');
     cb1 = colorbar(ha1);
     cb1.Label.String = 'Power (dB)';
     bookfonts_TNR(14);
     ha3 = subplot(2,1,2);
-    imagesc(climctrs,freq,merclim.std)
+    pcolor(climctrs,1 ./freq(2:end),merclim.std(2:end,:));
+    shading interp;
     ha3.Title.String = "MERMAID Std";
-    ha3.YDir = 'normal'; colorbar;
+    ha3.YDir = 'normal'; 
+    colorbar;
     ha3.YLabel.String = "Period (s)";
-    ha3.YTickLabels = num2str(round(1 ./ha3.YTick,1)');
+    %ha3.YTickLabels = num2str(round(1 ./ha3.YTick,1)');
     ha3.XLabel.String = "Day of Year";
     cb3 = colorbar(ha3);
     cb3.Label.String = 'Power (dB)';
     bookfonts_TNR(14);
     savefig([c_output,'mermaid_seasonality_mean_full'],hf.Number,'pdf')
-    ha1.YLim = [0,2]; ha3.YLim = [0,2];
+    ha1.YLim = trimmedYLim; ha3.YLim = trimmedYLim;
+    clim(ha1,[-22, ha1.CLim(2)]); clim(ha3,[5, ha3.CLim(2)]);
     savefig([c_output,'mermaid_seasonality_mean'],hf.Number,'pdf')
     close(hf);
 
@@ -859,10 +868,11 @@ if useww3
         hold(ha,'on');
         hp1 = plot(climctrs,merclim.bandpow(i,:),'-','LineWidth',2);    
         hp2 = plot(climctrs,ww3clim.bandpow(i,:),':','LineWidth',3);
-        legstr{1} = ['MER: ',num2str(bands(i,:))];
-        legstr{2} = ['WW3: ',num2str(bands(i,:))];
-        legend(legstr,'Location','southeast');
-        title('Seasonality');
+        % legstr{1} = ['MER: ',num2str(bands(i,:))];
+        % legstr{2} = ['WW3: ',num2str(bands(i,:))];
+        % legend(legstr,'Location','southeast');
+        legend({'MER','WW3'},'Location','southeast');
+        title(['Seasonality (',num2str(bands(i,1)),'-',num2str(bands(i,2)),'s)']);
         xlabel('DOY'); ylabel('dB');
         ha.Box = true; bookfonts_TNR(16);
     
@@ -873,9 +883,9 @@ if useww3
         colormap(ph);
         cb = colorbar();
         cb.Label.String = 'DOY';
-        legend(ha,num2str(bands(i,:)),'Location','southeast');
+        %legend(ha,num2str(bands(i,:)),'Location','southeast');
         xlabel('MERMAID (dB)'); ylabel('WW3 (dB)');
-        title('Seasonal Power vs Power');
+        title(['Seasonal Power vs Power (',num2str(bands(i,1)),'-',num2str(bands(i,2)),'s)']);
         ha.Box = true; bookfonts_TNR(16);
     end
     % save
@@ -1073,10 +1083,10 @@ if useww3
         hold(ha,'on');
         hp1 = plot(climctrs,ww3allbpdoy(i,:),'-.','LineWidth',3);    
         hp2 = plot(climctrs,ww3clim.bandpow(i,:),':','LineWidth',3);
-        legstr{1} = [climtype,': ',num2str(bands(i,:))];
-        legstr{2} = ['WW3 Asc: ',num2str(bands(i,:))];
-        legend(legstr,'Location','southeast');
-        title('Seasonality');
+        % legstr{1} = [climtype,': ',num2str(bands(i,:))];
+        % legstr{2} = ['WW3 Asc: ',num2str(bands(i,:))];
+        legend({climtype,'WW3 Asc.'},'Location','southeast');
+        title(['Seasonality (',num2str(bands(i,1)),'-',num2str(bands(i,2)),'s)']);
         xlabel('DOY'); ylabel('dB');
         ha.Box = true; bookfonts_TNR(16);
     
@@ -1087,9 +1097,9 @@ if useww3
         colormap(ph);
         cb = colorbar();
         cb.Label.String = 'DOY';
-        legend(ha,num2str(bands(i,:)),'Location','southeast');
+        %legend(ha,num2str(bands(i,:)),'Location','southeast');
         xlabel([climtype,' (dB)']); ylabel('WW3 Associated (dB)');
-        title('Seasonal Power vs Power');
+        title(['Seasonal Power vs Power (',num2str(bands(i,1)),'-',num2str(bands(i,2)),'s)']);
         ha.Box = true; bookfonts_TNR(16);
     end
     % save
@@ -1150,7 +1160,7 @@ if useww3
         hold(ha,'on');
         scatter(ha,merclim.bandpow(i,:),ww3allbpdoy(i,:),14,climctrs,"filled");
         colormap(ph);
-        cb.colorbar();
+        cb = colorbar(ha);
         cb.Label.String = 'DOY';
         legend(ha,num2str(bands(i,:)),'Location','southeast');
         xlabel('MERMAID (dB)'); ylabel([climtype,' (dB)']);
@@ -1205,9 +1215,9 @@ if useww3
     % this is similar to ww3 climatology work
     % initialize plots
     hf1 = figure;
-    hf1.Position = [1 1 700*Nbands 800];
+    hf1.Position = [1 1 2000 400*Nbands];
     hf2 = figure;
-    hf2.Position = [1 1 700*Nbands 800];
+    hf2.Position = [1 1 2000 400*Nbands];
 
     % initialize peak positions (relative to times)
     ww3allpeakidx = {};
@@ -1225,7 +1235,7 @@ if useww3
         set(0,'CurrentFigure',hf1);
         ha = subplot(Nbands,3,(i-1)*3+1);
         scatter(ha,times,bandpow(i,:),2,'k.')
-        title(ha,['MERMAID Power (',num2str(bands(i,1)),'-',num2str(bands(i,2),'s)']);
+        title(ha,['MERMAID Power (',num2str(bands(i,1)),'-',num2str(bands(i,2)),'s)']);
         bookfonts_TNR(16);
 
         % remove seasonal trend of MERMAID
@@ -1240,7 +1250,7 @@ if useww3
         set(0,'CurrentFigure',hf2);
         ha = subplot(Nbands,3,(i-1)*3+1);
         scatter(ha,times,bandpow_SR(i,:),2,'k.')
-        title(ha,['Seasonality Removed MERMAID Power (',num2str(bands(i,1)),'-',num2str(bands(i,2),'s)']);
+        title(ha,['Seasonality Removed MERMAID Power (',num2str(bands(i,1)),'-',num2str(bands(i,2)),'s)']);
         % get percentiles
         peaklevel = prctile(bandpow_SR(i,:),prctthresh);
         gidx = find(bandpow_SR(i,:) >= peaklevel);
@@ -1255,7 +1265,7 @@ if useww3
         set(0,'CurrentFigure',hf1);
         ha = subplot(Nbands,3,(i-1)*3+2);
         scatter(ha,times,ww3pow(i,:),2,'k.')
-        title(ha,['WW3 Power (',num2str(bands(i,1)),'-',num2str(bands(i,2),'s)']);
+        title(ha,['WW3 Power (',num2str(bands(i,1)),'-',num2str(bands(i,2)),'s)']);
         bookfonts_TNR(16);
 
         % remove seasonal trend of WW3
@@ -1270,7 +1280,7 @@ if useww3
         set(0,'CurrentFigure',hf2);
         ha = subplot(Nbands,3,(i-1)*3+2);
         scatter(ha,times,ww3pow_SR(i,:),2,'k.')
-        title(ha,['Seasonality Removed WW3 Power (',num2str(bands(i,1)),'-',num2str(bands(i,2),'s)']);
+        title(ha,['Seasonality Removed WW3 Power (',num2str(bands(i,1)),'-',num2str(bands(i,2)),'s)']);
         % get percentiles
         peaklevel = prctile(ww3pow_SR(i,:),prctthresh);
         gidx = find(ww3pow_SR(i,:) >= peaklevel);
@@ -1285,7 +1295,7 @@ if useww3
         set(0,'CurrentFigure',hf1);
         ha = subplot(Nbands,3,(i-1)*3+3);
         scatter(ha,times,ww3allbp(i,:),2,'k.')
-        title(ha,[climtype,' Power (',num2str(bands(i,1)),'-',num2str(bands(i,2),'s)']);
+        title(ha,[climtype,' Power (',num2str(bands(i,1)),'-',num2str(bands(i,2)),'s)']);
         bookfonts_TNR(16);
 
         % remove seasonal trend of WW3
@@ -1300,7 +1310,7 @@ if useww3
         set(0,'CurrentFigure',hf2);
         ha = subplot(Nbands,3,(i-1)*3+3);
         scatter(ha,times,ww3allbp_SR(i,:),2,'k.')
-        title(ha,['Seasonality Removed ',climtype,' Power (',num2str(bands(i,1)),'-',num2str(bands(i,2),'s)']);
+        title(ha,['Seasonality Removed ',climtype,' Power (',num2str(bands(i,1)),'-',num2str(bands(i,2)),'s)']);
         % get percentiles
         peaklevel = prctile(ww3allbp_SR(i,:),prctthresh);
         gidx = find(ww3allbp_SR(i,:) >= peaklevel);
@@ -1455,15 +1465,16 @@ if useww3
         min([max(ww3f),max(freq)]),1000);
     merint = interp1(freq,mean(merspect,2,"omitnan"),txfrF,'pchip');
     ww3int = interp1(ww3f,mean(ww3spect,2,"omitnan"),txfrF,'pchip');
-    %txfrD = (10.^(merint/10))./(10.^(ww3int/10));
-    txfrD = merint./ww3int;
+    txfrD = (10.^(merint/10))./(10.^(ww3int/10));
+    txfrD = 10*log10(txfrD);
+    %txfrD = merint./ww3int;
     % plot the txfr
     figure; ha=axes;
     plot(1./txfrF,txfrD,'k');
-    ha.YScale = 'log';
-    ha.YMinorTick = true; ha.YMinorGrid = true;
+    ha.XScale = 'log';
+    ha.YMinorTick = true; ha.XMinorGrid = true;
     xlabel('Period (s)'); %ylabel('Transfer (Pa^2/Hz)/(Pa^2/Hz)');
-    ylabel('dB_{MERMAID}/(dB_{WW3}');
+    ylabel('MERMAID/WW3 (dB)');
     title('MER/WW3 Spectral Ratio');
     %warning('Remember the transfer function is not in dB!!!!');
     bookfonts_TNR(14);
