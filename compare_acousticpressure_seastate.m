@@ -33,6 +33,9 @@
 % 
 % last modded: 10/09/2026
 % added power trajectory plots and updated a few labels
+%
+% last modded: 12/15/2026
+% prettied up labels and quashed a few visual bugs
 
 
 %% init
@@ -438,7 +441,7 @@ hf = figure; ha = axes;
 scatter(ha,ww3pow',bandpow')
 ha.Title.String = 'WW3 vs MERMAID Power in Bands';
 legend(ha,num2str(bands));
-bookfonts_TNR(14);
+bookfonts_TNR(14);s
 savefig([c_output,'ww3'],hf.Number,'pdf')
 close(hf);
 % 2d histogram
@@ -448,7 +451,7 @@ for j = 1:Nbands
     ha = subplot(Nbands,1,j);
     histogram2(ww3pow(j,:),bandpow(j,:),50,'DisplayStyle','tile',...
                 'EdgeColor','none','ShowEmptyBins','on');
-    ha.Title.String = ['WW3 vs MERMAID Power (',num2str(bands(i,1)),'-',num2str(bands(i,2)),'s)'];
+    ha.Title.String = ['WW3 vs MERMAID Power (',num2str(bands(j,1)),'-',num2str(bands(j,2)),'s)'];
     ha.XLabel.String = 'WW3 (dB)';
     ha.YLabel.String = 'MERMAID (dB)';
     cb = colorbar();
@@ -765,8 +768,8 @@ if useww3
     ha3.YLabel.String = "Period (s)";
     %ha3.YTickLabels = num2str(round(3 ./ha1.YTick,1)');
     ha3.XLabel.String = "Day of Year";
-    cb3 = colorbar(ha1);
-    cb3.Label.String = 'Power (dB)';
+    cb3 = colorbar(ha3);
+    cb3.Label.String = 'dB';
     trimmedYLim = ha1.YLim;
     bookfonts_TNR(14);
     savefig([c_output,'ww3_seasonality_mean'],hf.Number,'pdf')
@@ -818,7 +821,7 @@ if useww3
     %ha3.YTickLabels = num2str(round(1 ./ha3.YTick,1)');
     ha3.XLabel.String = "Day of Year";
     cb3 = colorbar(ha3);
-    cb3.Label.String = 'Power (dB)';
+    cb3.Label.String = 'dB';
     bookfonts_TNR(14);
     savefig([c_output,'mermaid_seasonality_mean_full'],hf.Number,'pdf')
     ha1.YLim = trimmedYLim; ha3.YLim = trimmedYLim;
